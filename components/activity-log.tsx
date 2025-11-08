@@ -41,6 +41,14 @@ const actionTypeConfig = {
   },
 }
 
+// Default configuration for unknown action types
+const defaultConfig = {
+  icon: FileText,
+  label: "Updated",
+  color: "text-gray-600 dark:text-gray-400",
+  bgColor: "bg-gray-100 dark:bg-gray-800/50",
+}
+
 export function ActivityLog({ logs }: ActivityLogProps) {
   // Sort logs by timestamp, most recent first
   const sortedLogs = [...logs].sort(
@@ -60,7 +68,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
       <h4 className="text-sm font-medium text-foreground mb-3">Activity Log</h4>
       <div className="space-y-2">
         {sortedLogs.map((log, index) => {
-          const config = actionTypeConfig[log.actionType]
+          const config = actionTypeConfig[log.actionType as keyof typeof actionTypeConfig] || defaultConfig
           const Icon = config.icon
           const isLast = index === sortedLogs.length - 1
 

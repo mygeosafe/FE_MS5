@@ -116,14 +116,27 @@ export async function fetchActionsByCategory(category: ActionCategory): Promise<
  * Create a new action
  */
 export async function createAction(input: CreateActionInput): Promise<Action> {
+  // Transform camelCase to snake_case for backend
+  const backendInput = {
+    category: input.category,
+    title: input.title,
+    short_description: input.shortDescription,
+    long_description: input.longDescription,
+    priority: input.priority,
+    owner: input.owner,
+    follow_up_date: input.followUpDate,
+    wo_number: input.woNumber,
+  }
+  
   const response = await fetch('/api/actions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: JSON.stringify(backendInput),
   })
   
   if (!response.ok) {
-    throw new Error('Failed to create action')
+    const errorData = await response.json().catch(() => ({}))
+    throw new Error(errorData.error || 'Failed to create action')
   }
   
   return await response.json()
